@@ -69,7 +69,12 @@ test('MangoHud: a log found already old only counts what it gets from now on; a 
   let s = await r.poll();
   assert.equal(s.running, true, 'it grows again: the game is back');
   assert.deepEqual(s.frameTimes, [16.6]);
-  writeFileSync(join(dir, 'Hades_2026-11-21_20-00-00.csv'), `${HEADER}120,8.3,1\n`);
+  const hades = join(dir, 'Hades_2026-11-21_20-00-00.csv');
+  writeFileSync(hades, `${HEADER}120,8.3,1\n`);
+  // Written within the same clock tick as the append above, both logs can have the same mtime
+  // (the file system's clock is coarse): a second later, as a game started after the other would be.
+  const later = (Date.now() + 1_000) / 1000;
+  utimesSync(hades, later, later);
   c.advance(1_000);
   s = await r.poll();
   assert.equal(s.game, 'Hades');
